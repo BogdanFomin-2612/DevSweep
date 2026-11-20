@@ -1,0 +1,95 @@
+# Built-in Windows cleanup rules.
+# Use single-quoted strings for paths: backslashes are not escapes in single quotes.
+# Only win.user-temp is enabled for now; everything else is switched off with `enabled: false`.
+rules:
+  - id: win.user-temp
+    name: User temp files
+    group: Windows
+    description: Files in the user's temp folder that have not changed for 3+ days.
+    type: files
+    risk: low
+    paths:
+      - '%TEMP%'
+    older_than_days: 3
+    profiles: [quick, deep, dev]
+
+  - id: win.windows-temp
+    name: System temp files
+    group: Windows
+    description: Files in C:\Windows\Temp that have not changed for 3+ days.
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: low
+    admin: true
+    paths:
+      - '%WINDIR%\Temp'
+    older_than_days: 3
+    profiles: [quick, deep, dev]
+
+  - id: win.thumbnail-cache
+    name: Thumbnail and icon cache
+    group: Windows
+    description: Explorer rebuilds these files on demand.
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\Microsoft\Windows\Explorer'
+    include: ['thumbcache_*.db', 'iconcache_*.db']
+    profiles: [quick, deep]
+
+  - id: win.crash-dumps
+    name: Application crash dumps
+    group: Windows
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\CrashDumps'
+    profiles: [quick, deep, dev]
+
+  - id: win.error-reports
+    name: Windows Error Reporting archives
+    group: Windows
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\Microsoft\Windows\WER'
+    older_than_days: 7
+    profiles: [quick, deep]
+
+  - id: win.update-download
+    name: Windows Update download cache
+    group: Windows
+    description: Already installed update packages in SoftwareDistribution\Download.
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: medium
+    admin: true
+    paths:
+      - '%WINDIR%\SoftwareDistribution\Download'
+    profiles: [deep]
+
+  - id: win.delivery-optimization
+    name: Delivery Optimization cache
+    group: Windows
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: medium
+    admin: true
+    paths:
+      - '%WINDIR%\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache'
+    profiles: [deep]
+
+  - id: win.component-cleanup
+    name: Old Windows component versions (DISM)
+    group: Windows
+    description: Official way to shrink WinSxS. Never delete WinSxS by hand.
+    type: command
+    enabled: false   # off until this part is reviewed and tested
+    risk: medium
+    admin: true
+    command: 'dism.exe /Online /Cleanup-Image /StartComponentCleanup'
+    timeout_sec: 1800
+    profiles: [deep]

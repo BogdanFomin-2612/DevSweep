@@ -1,0 +1,8 @@
+<Project>
+  <!-- Copies rules/builtin/*.yaml next to the executable (into <output>/rules/builtin). -->
+  <ItemGroup>
+    <Content Include="$(MSBuildThisFileDirectory)..\rules\builtin\*.yaml"
+             Link="rules\builtin\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

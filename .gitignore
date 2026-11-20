@@ -1,0 +1,30 @@
+## .NET / Visual Studio
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+artifacts/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+*.log
+TestResults/
+*.trx
+coverage*.xml
+
+## NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+## Installer output
+installer/Output/
+
+## OS
+Thumbs.db
+.DS_Store

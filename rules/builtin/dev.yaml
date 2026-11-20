@@ -1,0 +1,77 @@
+# Built-in caches of developer and AI tooling.
+rules:
+  - id: dev.pip-cache
+    name: pip cache
+    group: Developer
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\pip\Cache'
+    profiles: [dev, deep]
+
+  - id: dev.npm-cache
+    name: npm cache
+    group: Developer
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\npm-cache'
+    profiles: [dev, deep]
+
+  - id: dev.nuget-http-cache
+    name: NuGet HTTP cache
+    group: Developer
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\NuGet\v3-cache'
+    profiles: [dev, deep]
+
+  - id: gpu.shader-caches
+    name: GPU shader caches (NVIDIA, DirectX)
+    group: Graphics
+    description: Rebuilt automatically; the first game or app launch afterwards may be slightly slower.
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\NVIDIA\DXCache'
+      - '%LOCALAPPDATA%\NVIDIA\GLCache'
+      - '%LOCALAPPDATA%\D3DSCache'
+    profiles: [quick, deep, dev]
+
+  - id: ai.torch-hub
+    name: PyTorch hub cache
+    group: AI
+    description: Downloaded pretrained weights; they will be downloaded again when needed.
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: medium
+    paths:
+      - '%USERPROFILE%\.cache\torch'
+    profiles: [deep]
+
+  - id: ai.huggingface-hub
+    name: Hugging Face model cache
+    group: AI
+    description: Can be tens of GB. Models are downloaded again on next use.
+    type: files
+    enabled: false   # off until this part is reviewed and tested
+    risk: high
+    paths:
+      - '%USERPROFILE%\.cache\huggingface\hub'
+    profiles: [deep]
+
+  - id: dev.docker-builder-prune
+    name: Docker build cache
+    group: Developer
+    description: Needs a running Docker engine. Does not shrink the WSL/Docker vhdx file by itself.
+    type: command
+    enabled: false   # off until this part is reviewed and tested
+    risk: high
+    command: 'docker builder prune -f'
+    timeout_sec: 600
+    profiles: [deep]

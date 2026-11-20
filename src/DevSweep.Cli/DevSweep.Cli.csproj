@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>devsweep</AssemblyName>
+    <RootNamespace>DevSweep.Cli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DevSweep.Core\DevSweep.Core.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\..\build\Rules.props" />
+
+</Project>

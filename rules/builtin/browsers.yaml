@@ -1,0 +1,49 @@
+# Browser caches only. Cookies, history, passwords, bookmarks and sessions are NOT touched.
+# `*` in a path segment matches any folder name (e.g. every browser profile).
+# Files that a running browser holds open are skipped automatically.
+rules:
+  - id: browser.chrome-cache
+    name: Google Chrome cache
+    group: Browsers
+    description: HTTP cache, code cache and GPU cache of every Chrome profile.
+    type: files
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\Google\Chrome\User Data\*\Cache'
+      - '%LOCALAPPDATA%\Google\Chrome\User Data\*\Code Cache'
+      - '%LOCALAPPDATA%\Google\Chrome\User Data\*\GPUCache'
+    profiles: [quick]
+
+  - id: browser.edge-cache
+    name: Microsoft Edge cache
+    group: Browsers
+    description: HTTP cache, code cache and GPU cache of every Edge profile.
+    type: files
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Cache'
+      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Code Cache'
+      - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\GPUCache'
+    profiles: [quick]
+
+  - id: browser.firefox-cache
+    name: Mozilla Firefox cache
+    group: Browsers
+    description: cache2 folder of every Firefox profile.
+    type: files
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\cache2'
+    profiles: [quick]
+
+  - id: browser.brave-cache
+    name: Brave cache
+    group: Browsers
+    description: HTTP cache, code cache and GPU cache of every Brave profile.
+    type: files
+    risk: low
+    paths:
+      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Cache'
+      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Code Cache'
+      - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\GPUCache'
+    profiles: [quick]
