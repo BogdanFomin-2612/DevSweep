@@ -1,44 +1,60 @@
 # DevSweep
 
-A safe Windows cleaner for developers. Early stage.
+A simple and safe cleaner for Windows. It removes temporary files, browser caches and the Recycle Bin, and can trim memory caches on demand. Early version.
 
-**Current scope (intentionally small):** the user `%TEMP%` folder, browser caches
-(Chrome, Edge, Firefox, Brave) and the Recycle Bin. Every other rule in `rules/builtin` is switched
-off with `enabled: false`. Cookies, history, passwords and sessions of browsers are never touched.
-Emptying the Recycle Bin cannot be undone.
+## Download
 
-A separate manual command, `devsweep memory`, trims RAM caches (needs administrator rights).
+1. Open the [latest release](https://github.com/BogdanFomin-2612/DevSweep/releases/latest).
+2. Under **Assets**, download the `DevSweep-...-win-x64.zip` file (not "Source code").
+3. Unzip it to any folder, for example `Documents\DevSweep`.
+4. Run `DevSweep.exe`.
 
-## Layout
+No installation and no extra software needed. Works on 64-bit Windows 10 and 11.
+
+> **"Windows protected your PC"?** The app is not signed with a paid certificate yet, so Windows SmartScreen warns about unknown publishers. Click **More info → Run anyway**.
+
+## What it does
+
+- **Scan** shows how much space can be freed without deleting anything.
+- **Clean** removes the selected categories:
+  - temporary files (`%TEMP%`, files older than 3 days);
+  - browser caches (Chrome, Edge, Firefox, Brave);
+  - the Recycle Bin (emptied completely, this cannot be undone).
+- **Clean memory** trims memory caches like Mem Reduct does. It needs administrator rights: right-click `DevSweep.exe` → **Run as administrator**.
+
+Cookies, history, passwords and sessions of browsers are never touched. Files that are in use (for example, the cache of an open browser) are skipped.
+
+## Safety
+
+- Nothing is deleted until you press **Clean** and confirm.
+- Protected places (Windows, Program Files, your documents, drive roots, ...) are never cleaned.
+- Symlinks and junctions are not followed.
+
+## For developers
+
+Requires the .NET 10 SDK.
 
 ```
-src/DevSweep.Core   rule model, YAML loader, PathGuard, cleanup engine
+src/DevSweep.Core   rules, YAML loader, PathGuard, cleanup engine
 src/DevSweep.Cli    `devsweep` command line tool (dry-run by default)
-src/DevSweep.App    WPF window (dark theme): scan, clean, memory
-tests/              xUnit tests (temp folders only, nothing outside them is touched)
-rules/builtin       built-in rules in YAML
+src/DevSweep.App    WPF window
+tests/              xUnit tests (temporary folders only)
+rules/builtin       built-in cleanup rules (YAML)
 ```
-
-## Requirements
-
-.NET 10 SDK.
-
-## Build, test, run
 
 ```
 dotnet build
 dotnet test
-dotnet run --project src/DevSweep.Cli -- list
-dotnet run --project src/DevSweep.Cli -- run            # dry-run: only shows what would be cleaned
+dotnet run --project src/DevSweep.App                   # the window
+dotnet run --project src/DevSweep.Cli -- run            # dry-run: shows what would be cleaned
 dotnet run --project src/DevSweep.Cli -- run --apply    # really deletes
 dotnet run --project src/DevSweep.Cli -- memory         # memory status; add --apply as administrator to clean
-dotnet run --project src/DevSweep.App                   # the window
 ```
 
-## Safety rules
+Build a release package:
 
-- Dry-run is the default; deleting needs `--apply`.
-- `PathGuard` refuses protected places (Windows, System32, WinSxS, Program Files, user documents, drive roots, ...).
-- Symlinks and junctions are never followed; relative paths and unresolved `%VARS%` are refused.
-- Files in use are skipped, not forced.
-- Disabled, admin-only and high-risk rules do not run (tests lock the list of enabled rules).
+```
+dotnet publish src/DevSweep.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+```
+
+Zip the whole `publish` folder: `DevSweep.exe` needs the `rules` folder next to it.
