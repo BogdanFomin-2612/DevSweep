@@ -41,4 +41,18 @@ internal static class Fmt
                 : "файлов";
         return $"{count.ToString("N0", Ru)} {word}";
     }
+
+    private static readonly Dictionary<string, string> ProgramTitles = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["chrome"] = "Chrome",
+        ["msedge"] = "Edge",
+        ["firefox"] = "Firefox",
+        ["brave"] = "Brave",
+    };
+
+    /// <summary>Readable names for the programs that block a cleanup rule.</summary>
+    public static string Programs(IEnumerable<string> processNames) =>
+        string.Join(", ", processNames
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(n => ProgramTitles.TryGetValue(n, out var title) ? title : n));
 }

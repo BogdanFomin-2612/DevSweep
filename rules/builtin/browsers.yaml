@@ -1,6 +1,6 @@
 # Browser caches only. Cookies, history, passwords, bookmarks and sessions are NOT touched.
 # `*` in a path segment matches any folder name (e.g. every browser profile).
-# Files that a running browser holds open are skipped automatically.
+# A running browser blocks its rule: the cache is not touched while the browser is open.
 rules:
   - id: browser.chrome-cache
     name: Google Chrome cache
@@ -12,6 +12,7 @@ rules:
       - '%LOCALAPPDATA%\Google\Chrome\User Data\*\Cache'
       - '%LOCALAPPDATA%\Google\Chrome\User Data\*\Code Cache'
       - '%LOCALAPPDATA%\Google\Chrome\User Data\*\GPUCache'
+    blocking_processes: [chrome]
     profiles: [quick]
 
   - id: browser.edge-cache
@@ -24,6 +25,7 @@ rules:
       - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Cache'
       - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Code Cache'
       - '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\GPUCache'
+    blocking_processes: [msedge]
     profiles: [quick]
 
   - id: browser.firefox-cache
@@ -34,6 +36,7 @@ rules:
     risk: low
     paths:
       - '%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\cache2'
+    blocking_processes: [firefox]
     profiles: [quick]
 
   - id: browser.brave-cache
@@ -46,4 +49,5 @@ rules:
       - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Cache'
       - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Code Cache'
       - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\GPUCache'
+    blocking_processes: [brave]
     profiles: [quick]

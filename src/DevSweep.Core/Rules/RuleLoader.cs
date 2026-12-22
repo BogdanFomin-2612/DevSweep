@@ -26,6 +26,7 @@ public sealed class RuleDto
     public int? OlderThanDays { get; set; }
     public string? Command { get; set; }
     public int? TimeoutSec { get; set; }
+    public List<string>? BlockingProcesses { get; set; }
     public List<string>? Profiles { get; set; }
 }
 
@@ -43,6 +44,7 @@ public static class RuleLoader
         .Build();
 
     private static readonly Regex IdPattern = new("^[a-z0-9][a-z0-9._-]*$", RegexOptions.Compiled);
+    private static readonly Regex ProcessNamePattern = new("^[A-Za-z0-9][A-Za-z0-9._-]*$", RegexOptions.Compiled);
 
     public static RuleLoadResult LoadDirectory(string directory, RuleSource source)
     {
@@ -185,6 +187,12 @@ public static class RuleLoader
             errors.Add("'timeout_sec' must be between 1 and 7200");
         }
 
+        var blocking = (dto.BlockingProcesses ?? new List<string>()).Select(n => n?.Trim() ?? "").ToList();
+        if (blocking.Any(n => !ProcessNamePattern.IsMatch(n)))
+        {
+            errors.Add("'blocking_processes' entries may contain only letters, digits, '.', '_' and '-'");
+        }
+
         if (source == RuleSource.User && dto.Admin)
         {
             errors.Add("user rules cannot require administrator rights");
@@ -216,6 +224,7 @@ public static class RuleLoader
             OlderThanDays = dto.OlderThanDays,
             Command = dto.Command?.Trim(),
             TimeoutSec = timeout,
+            BlockingProcesses = blocking,
             Profiles = (dto.Profiles ?? new List<string>())
                 .Where(p => !string.IsNullOrWhiteSpace(p))
                 .Select(p => p.Trim().ToLowerInvariant())

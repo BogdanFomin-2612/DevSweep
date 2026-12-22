@@ -175,6 +175,29 @@ rules:
     }
 
     [Fact]
+    public void Blocking_processes_are_parsed_and_validated()
+    {
+        var ok = RuleLoader.LoadYaml(
+            Valid.Replace("type: files", "type: files\n    blocking_processes: [Chrome, msedge]"), RuleSource.BuiltIn);
+        Assert.Empty(ok.Errors);
+        Assert.Equal(new[] { "Chrome", "msedge" }, Assert.Single(ok.Rules).BlockingProcesses);
+
+        var bad = RuleLoader.LoadYaml(
+            Valid.Replace("type: files", "type: files\n    blocking_processes: ['..\\evil']"), RuleSource.BuiltIn);
+        Assert.Empty(bad.Rules);
+        Assert.Contains(bad.Errors, e => e.Contains("blocking_processes"));
+    }
+
+    [Fact]
+    public void Browser_cache_rules_wait_for_the_browser_to_close()
+    {
+        var rules = RuleCatalog.LoadDefault(null).Rules.Where(r => r.Group == "Browsers").ToList();
+
+        Assert.NotEmpty(rules);
+        Assert.All(rules, r => Assert.NotEmpty(r.BlockingProcesses));
+    }
+
+    [Fact]
     public void Shipped_rules_load_without_errors()
     {
         var result = RuleCatalog.LoadDefault(null);

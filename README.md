@@ -28,7 +28,7 @@ No installation and no extra software needed. Works on 64-bit Windows 10 and 11.
   - the Recycle Bin (emptied completely, this cannot be undone).
 - **Clean memory** trims memory caches like Mem Reduct does. It needs administrator rights: right-click `DevSweep.exe` → **Run as administrator**. In administrator mode DevSweep does not delete files (this is safer), so run it normally to clean files.
 
-Cookies, history, passwords and sessions of browsers are never touched. Files that are in use (for example, the cache of an open browser) are skipped.
+Cookies, history, passwords and sessions of browsers are never touched. Files that are in use are skipped. A browser's cache is cleaned only while that browser is closed: DevSweep asks you to close it first.
 
 ## Safety
 

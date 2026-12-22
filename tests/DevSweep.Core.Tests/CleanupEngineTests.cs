@@ -39,7 +39,8 @@ public class CleanupEngineTests : IDisposable
         RiskLevel risk = RiskLevel.Low,
         bool admin = false,
         bool enabled = true,
-        RuleSource source = RuleSource.BuiltIn) => new()
+        RuleSource source = RuleSource.BuiltIn,
+        string[]? blockingProcesses = null) => new()
     {
         Id = "t.rule",
         Name = "Test rule",
@@ -51,6 +52,7 @@ public class CleanupEngineTests : IDisposable
         Admin = admin,
         Enabled = enabled,
         Source = source,
+        BlockingProcesses = blockingProcesses ?? Array.Empty<string>(),
     };
 
     private static RuleResult RunOne(CleanupEngine engine, CleanupRule rule, CleanupOptions options) =>
@@ -252,6 +254,39 @@ public class CleanupEngineTests : IDisposable
             new CleanupOptions { DryRun = false, IsElevated = true });
 
         Assert.Equal(RuleStatus.Completed, result.Status);
+        Assert.False(File.Exists(file));
+    }
+
+    private static CleanupEngine EngineWithRunning(params string[] running) =>
+        new(new PathGuard(Array.Empty<string>(), Array.Empty<string>()), null,
+            name => running.Contains(name, StringComparer.OrdinalIgnoreCase));
+
+    [Fact]
+    public void Rule_is_skipped_while_a_blocking_program_runs()
+    {
+        var file = Make(@"t\a.tmp");
+        var rule = FilesRule(P("t"), blockingProcesses: new[] { "chrome" });
+
+        var scan = RunOne(EngineWithRunning("chrome"), rule, new CleanupOptions());
+        var clean = RunOne(EngineWithRunning("chrome"), rule, new CleanupOptions { DryRun = false });
+
+        Assert.Equal(RuleStatus.Skipped, scan.Status);
+        Assert.Equal(new[] { "chrome" }, scan.BlockedBy);
+        Assert.Equal(0, scan.FilesFound);
+        Assert.Equal(RuleStatus.Skipped, clean.Status);
+        Assert.True(File.Exists(file));
+    }
+
+    [Fact]
+    public void Rule_runs_when_the_blocking_program_is_closed()
+    {
+        var file = Make(@"t\a.tmp");
+        var rule = FilesRule(P("t"), blockingProcesses: new[] { "chrome" });
+
+        var result = RunOne(EngineWithRunning("firefox"), rule, new CleanupOptions { DryRun = false });
+
+        Assert.Equal(RuleStatus.Completed, result.Status);
+        Assert.Empty(result.BlockedBy);
         Assert.False(File.Exists(file));
     }
 

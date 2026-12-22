@@ -13,11 +13,16 @@ public sealed class CleanupEngine
 
     private readonly PathGuard _guard;
     private readonly IRecycleBinService _recycleBin;
+    private readonly Func<string, bool> _isProcessRunning;
 
-    public CleanupEngine(PathGuard guard, IRecycleBinService? recycleBin = null)
+    public CleanupEngine(
+        PathGuard guard,
+        IRecycleBinService? recycleBin = null,
+        Func<string, bool>? isProcessRunning = null)
     {
         _guard = guard;
         _recycleBin = recycleBin ?? new WindowsRecycleBin();
+        _isProcessRunning = isProcessRunning ?? IsProcessRunning;
     }
 
     public CleanupReport Run(
@@ -46,6 +51,14 @@ public sealed class CleanupEngine
                 {
                     result.Status = RuleStatus.Skipped;
                     result.Message = skipReason;
+                }
+                else if (FindRunningBlockers(rule) is { Count: > 0 } running)
+                {
+                    // Cleaning the cache of a running browser leaves it with a broken cache index,
+                    // so the rule waits until the program is closed.
+                    result.Status = RuleStatus.Skipped;
+                    result.BlockedBy.AddRange(running);
+                    result.Message = $"close {string.Join(", ", running)} first";
                 }
                 else if (rule.Type == RuleType.Files)
                 {
@@ -116,6 +129,25 @@ public sealed class CleanupEngine
         }
 
         return null;
+    }
+
+    private List<string> FindRunningBlockers(CleanupRule rule) =>
+        rule.BlockingProcesses.Where(_isProcessRunning).ToList();
+
+    private static bool IsProcessRunning(string name)
+    {
+        var processes = Process.GetProcessesByName(name);
+        try
+        {
+            return processes.Length > 0;
+        }
+        finally
+        {
+            foreach (var process in processes)
+            {
+                process.Dispose();
+            }
+        }
     }
 
     private void RunFilesRule(

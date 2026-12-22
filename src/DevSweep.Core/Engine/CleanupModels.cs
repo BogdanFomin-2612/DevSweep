@@ -30,6 +30,9 @@ public sealed class RuleResult
     public long FilesSkipped { get; set; }
     public int? ExitCode { get; set; }
     public List<string> Errors { get; } = new();
+
+    /// <summary>Programs that were running and made the rule wait (for example a browser).</summary>
+    public List<string> BlockedBy { get; } = new();
 }
 
 public sealed class CleanupReport

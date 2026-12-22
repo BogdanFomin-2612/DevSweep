@@ -37,6 +37,12 @@ public sealed class CleanupRule
 
     public int TimeoutSec { get; init; } = 60;
 
+    /// <summary>
+    /// Names of programs (without ".exe") that must be closed while the rule works, for example a browser
+    /// whose cache is being cleaned. While one of them runs, the rule is skipped.
+    /// </summary>
+    public IReadOnlyList<string> BlockingProcesses { get; init; } = Array.Empty<string>();
+
     /// <summary>Profiles (quick / deep / dev) this rule belongs to.</summary>
     public IReadOnlyList<string> Profiles { get; init; } = Array.Empty<string>();
 

@@ -10,6 +10,7 @@ public sealed class CategoryViewModel : ObservableObject
     private bool _scanned;
     private long _bytesFound;
     private long _filesFound;
+    private string _blockedText = "";
 
     public CategoryViewModel(string key, IReadOnlyList<CleanupRule> rules)
     {
@@ -63,17 +64,23 @@ public sealed class CategoryViewModel : ObservableObject
     }
 
     public string DetailText =>
-        _scanned ? $"{Fmt.Bytes(_bytesFound)} • {Fmt.Files(_filesFound)}" : "Ещё не сканировалось";
+        _blockedText.Length > 0
+            ? _blockedText
+            : _scanned ? $"{Fmt.Bytes(_bytesFound)} • {Fmt.Files(_filesFound)}" : "Ещё не сканировалось";
 
     public void ApplyResults(IEnumerable<RuleResult> results)
     {
         _bytesFound = 0;
         _filesFound = 0;
+        var blocked = new List<string>();
         foreach (var result in results)
         {
             _bytesFound += result.BytesFound;
             _filesFound += result.FilesFound;
+            blocked.AddRange(result.BlockedBy);
         }
+
+        _blockedText = blocked.Count == 0 ? "" : "Закройте браузер: " + Fmt.Programs(blocked);
 
         _scanned = true;
         Raise(nameof(DetailText));

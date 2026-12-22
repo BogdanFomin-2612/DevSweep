@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Windows.Input;
 using DevSweep.Core;
 using DevSweep.Core.Engine;
@@ -10,8 +9,6 @@ namespace DevSweep.App.ViewModels;
 
 public sealed class HomeViewModel : ObservableObject
 {
-    private static readonly string[] BrowserProcesses = { "chrome", "msedge", "firefox", "brave" };
-
     private readonly Func<string, bool> _confirm;
     private readonly bool _elevated;
     private readonly CleanupEngine _engine = new(PathGuard.CreateDefault());
@@ -142,8 +139,13 @@ public sealed class HomeViewModel : ObservableObject
         RaiseTotals();
     }
 
-    private static bool BrowserIsRunning() =>
-        BrowserProcesses.Any(name => Process.GetProcessesByName(name).Length > 0);
+    private static string BlockedText(CleanupReport report)
+    {
+        var blocked = report.Results.SelectMany(r => r.BlockedBy).ToList();
+        return blocked.Count == 0
+            ? ""
+            : $"Закройте браузер полностью, в том числе в области уведомлений, чтобы очистить его кеш: {Fmt.Programs(blocked)}.";
+    }
 
     private async Task ScanAsync()
     {
@@ -156,7 +158,7 @@ public sealed class HomeViewModel : ObservableObject
             ApplyReport(report);
             InfoText = _elevated
                 ? "Режим администратора: файлы не очищаются. Для очистки файлов запустите приложение без прав администратора."
-                : BrowserIsRunning() ? "Браузер открыт. Часть кеша может быть пропущена." : "";
+                : BlockedText(report);
             StatusText = "Сканирование завершено.";
         }
         catch (Exception ex)
@@ -211,16 +213,14 @@ public sealed class HomeViewModel : ObservableObject
 
             var freed = report.TotalBytesFreed;
             var skipped = report.Results.Sum(r => r.FilesSkipped);
-            var browserSkipped = report.Results.Any(r => r.FilesSkipped > 0 && r.Group == "Browsers");
 
             LastCleanText = $"Последняя очистка: сегодня, {DateTime.Now:HH:mm} • +{Fmt.Bytes(freed)}";
             StatusText = $"Готово. Освобождено {Fmt.Bytes(freed)}.";
-            InfoText = skipped == 0
-                ? ""
-                : (browserSkipped
-                    ? "Браузер открыт. Часть кеша пропущена."
-                    : "Часть файлов используется другими программами и пропущена.")
-                  + $" Пропущено: {Fmt.Files(skipped)}.";
+            InfoText = string.Join(" ", new[]
+            {
+                skipped == 0 ? "" : $"Часть файлов используется другими программами и пропущена. Пропущено: {Fmt.Files(skipped)}.",
+                BlockedText(report),
+            }.Where(t => t.Length > 0));
 
             var rules2 = AllRules();
             var rescan = await Task.Run(() => _engine.Run(rules2, Options(dryRun: true)));
