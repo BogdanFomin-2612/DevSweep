@@ -227,6 +227,35 @@ public class CleanupEngineTests : IDisposable
     }
 
     [Fact]
+    public void File_rules_that_do_not_need_admin_are_not_run_when_elevated()
+    {
+        var file = Make(@"t\a.tmp");
+
+        var result = RunOne(
+            NewEngine(),
+            FilesRule(P("t")),
+            new CleanupOptions { DryRun = false, IsElevated = true });
+
+        Assert.Equal(RuleStatus.Skipped, result.Status);
+        Assert.Contains("elevated", result.Message);
+        Assert.True(File.Exists(file));
+    }
+
+    [Fact]
+    public void Admin_file_rules_still_run_when_elevated()
+    {
+        var file = Make(@"t\a.tmp");
+
+        var result = RunOne(
+            NewEngine(),
+            FilesRule(P("t"), admin: true),
+            new CleanupOptions { DryRun = false, IsElevated = true });
+
+        Assert.Equal(RuleStatus.Completed, result.Status);
+        Assert.False(File.Exists(file));
+    }
+
+    [Fact]
     public void Command_rule_is_not_executed_in_dry_run()
     {
         var marker = P("marker.txt");

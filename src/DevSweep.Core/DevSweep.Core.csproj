@@ -8,4 +8,10 @@
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="DevSweep.Core.Tests" />
+  </ItemGroup>
+
+  <Import Project="..\..\build\Rules.props" />
+
 </Project>

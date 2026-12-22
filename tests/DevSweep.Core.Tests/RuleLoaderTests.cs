@@ -177,10 +177,11 @@ rules:
     [Fact]
     public void Shipped_rules_load_without_errors()
     {
-        var result = RuleCatalog.Load(AppPaths.BuiltInRulesDir, null);
+        var result = RuleCatalog.LoadDefault(null);
 
         Assert.Empty(result.Errors);
         Assert.NotEmpty(result.Rules);
+        Assert.All(result.Rules, r => Assert.Equal(RuleSource.BuiltIn, r.Source));
     }
 
     /// <summary>
@@ -190,7 +191,7 @@ rules:
     [Fact]
     public void Only_temp_and_browser_cache_rules_are_enabled()
     {
-        var result = RuleCatalog.Load(AppPaths.BuiltInRulesDir, null);
+        var result = RuleCatalog.LoadDefault(null);
 
         var enabled = result.Rules.Where(r => r.Enabled).Select(r => r.Id).OrderBy(x => x).ToArray();
 
@@ -214,7 +215,7 @@ rules:
         }
 
         var guard = PathGuard.CreateDefault();
-        var rules = RuleCatalog.Load(AppPaths.BuiltInRulesDir, null).Rules.Where(r => r.Enabled);
+        var rules = RuleCatalog.LoadDefault(null).Rules.Where(r => r.Enabled);
 
         foreach (var rule in rules)
         {

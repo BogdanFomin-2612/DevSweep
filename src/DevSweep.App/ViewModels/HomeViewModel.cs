@@ -28,7 +28,7 @@ public sealed class HomeViewModel : ObservableObject
         _elevated = elevated;
         Memory = memory;
 
-        var catalog = RuleCatalog.Load(AppPaths.BuiltInRulesDir, elevated ? null : AppPaths.UserRulesDir);
+        var catalog = RuleCatalog.LoadDefault(elevated ? null : AppPaths.UserRulesDir);
         var rules = RuleCatalog.ForProfile(catalog.Rules, "quick");
 
         var categories = rules
@@ -114,7 +114,7 @@ public sealed class HomeViewModel : ObservableObject
     public string ModeTitle => _elevated ? "Администратор" : "Обычный режим";
 
     public string ModeHint => _elevated
-        ? "Доступна очистка памяти"
+        ? "Доступна очистка памяти. Файлы в этом режиме не удаляются"
         : "Очистка памяти требует прав администратора";
 
     private long TotalBytes => Categories.Where(c => c.IsEnabled).Sum(c => c.BytesFound);
@@ -154,7 +154,9 @@ public sealed class HomeViewModel : ObservableObject
             var rules = AllRules();
             var report = await Task.Run(() => _engine.Run(rules, Options(dryRun: true)));
             ApplyReport(report);
-            InfoText = BrowserIsRunning() ? "Браузер открыт. Часть кеша может быть пропущена." : "";
+            InfoText = _elevated
+                ? "Режим администратора: файлы не очищаются. Для очистки файлов запустите приложение без прав администратора."
+                : BrowserIsRunning() ? "Браузер открыт. Часть кеша может быть пропущена." : "";
             StatusText = "Сканирование завершено.";
         }
         catch (Exception ex)

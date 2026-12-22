@@ -20,6 +20,4 @@
     <ProjectReference Include="..\..\src\DevSweep.Core\DevSweep.Core.csproj" />
   </ItemGroup>
 
-  <Import Project="..\..\build\Rules.props" />
-
 </Project>

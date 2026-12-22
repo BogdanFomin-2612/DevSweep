@@ -1,8 +1,8 @@
 <Project>
-  <!-- Copies rules/builtin/*.yaml next to the executable (into <output>/rules/builtin). -->
+  <!-- Embeds rules/builtin/*.yaml into DevSweep.Core.dll. Built-in rules are trusted, so they must not
+       be read from a folder on disk where any program running as the user could edit them. -->
   <ItemGroup>
-    <Content Include="$(MSBuildThisFileDirectory)..\rules\builtin\*.yaml"
-             Link="rules\builtin\%(Filename)%(Extension)"
-             CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\rules\builtin\*.yaml"
+                      LogicalName="DevSweep.Rules.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

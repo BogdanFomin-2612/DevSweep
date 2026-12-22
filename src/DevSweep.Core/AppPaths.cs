@@ -2,9 +2,6 @@ namespace DevSweep.Core;
 
 public static class AppPaths
 {
-    /// <summary>Rules shipped with the app (read-only, next to the executable).</summary>
-    public static string BuiltInRulesDir => Path.Combine(AppContext.BaseDirectory, "rules", "builtin");
-
     /// <summary>Per-user data: config, user rules, reports of non-elevated runs.</summary>
     public static string UserDataDir =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DevSweep");

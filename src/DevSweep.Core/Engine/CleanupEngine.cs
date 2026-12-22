@@ -97,6 +97,14 @@ public sealed class CleanupEngine
             return "user-defined rules are not run with administrator rights";
         }
 
+        // Least privilege. File rules walk folders that ordinary programs can change (for example %TEMP%).
+        // If such a folder is swapped for a junction while we hold administrator rights, we could delete
+        // system files. So elevated runs only do file work that really needs administrator rights.
+        if (rule.Type == RuleType.Files && !rule.Admin && options.IsElevated)
+        {
+            return "file rules that do not need administrator rights are not run in an elevated process";
+        }
+
         if (rule.Admin && !options.IsElevated)
         {
             return "requires administrator rights";

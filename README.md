@@ -26,7 +26,7 @@ No installation and no extra software needed. Works on 64-bit Windows 10 and 11.
   - temporary files (`%TEMP%`, files older than 3 days);
   - browser caches (Chrome, Edge, Firefox, Brave);
   - the Recycle Bin (emptied completely, this cannot be undone).
-- **Clean memory** trims memory caches like Mem Reduct does. It needs administrator rights: right-click `DevSweep.exe` → **Run as administrator**.
+- **Clean memory** trims memory caches like Mem Reduct does. It needs administrator rights: right-click `DevSweep.exe` → **Run as administrator**. In administrator mode DevSweep does not delete files (this is safer), so run it normally to clean files.
 
 Cookies, history, passwords and sessions of browsers are never touched. Files that are in use (for example, the cache of an open browser) are skipped.
 
@@ -35,6 +35,7 @@ Cookies, history, passwords and sessions of browsers are never touched. Files th
 - Nothing is deleted until you press **Clean** and confirm.
 - Protected places (Windows, Program Files, your documents, drive roots, ...) are never cleaned.
 - Symlinks and junctions are not followed.
+- Built-in cleanup rules are compiled into the app, so editing files on disk cannot change them.
 
 ## For developers
 
@@ -45,7 +46,7 @@ src/DevSweep.Core   rules, YAML loader, PathGuard, cleanup engine
 src/DevSweep.Cli    `devsweep` command line tool (dry-run by default)
 src/DevSweep.App    WPF window
 tests/              xUnit tests (temporary folders only)
-rules/builtin       built-in cleanup rules (YAML)
+rules/builtin       built-in cleanup rules (YAML, embedded into the app at build time)
 ```
 
 ```
@@ -63,4 +64,4 @@ Build a release package:
 dotnet publish src/DevSweep.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
-Zip the whole `publish` folder: `DevSweep.exe` needs the `rules` folder next to it.
+Zip the `publish` folder. The cleanup rules are built into `DevSweep.exe`, so no other files are needed.

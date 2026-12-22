@@ -67,7 +67,10 @@ if (command == "memory")
 }
 
 var elevated = ElevationHelper.IsElevated();
-var catalog = RuleCatalog.Load(rulesDir ?? AppPaths.BuiltInRulesDir, elevated ? null : AppPaths.UserRulesDir);
+// Rules from --rules are read from a folder, so they are untrusted like user rules and never run as administrator.
+var catalog = rulesDir is null
+    ? RuleCatalog.LoadDefault(elevated ? null : AppPaths.UserRulesDir)
+    : RuleLoader.LoadDirectory(rulesDir, RuleSource.User);
 foreach (var error in catalog.Errors)
 {
     Console.Error.WriteLine($"rule error: {error}");
@@ -142,7 +145,7 @@ static void PrintHelp()
 
         Options:
           --profile <name>   quick (default)
-          --rules <dir>      use rules from this folder instead of the built-in ones
+          --rules <dir>      use rules from this folder instead of the built-in ones (never run as administrator)
           --apply            turn dry-run off
         """);
 }
