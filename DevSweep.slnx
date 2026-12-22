@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/DevSweep.Core/DevSweep.Core.csproj" />
     <Project Path="src/DevSweep.Cli/DevSweep.Cli.csproj" />
+    <Project Path="src/DevSweep.App/DevSweep.App.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DevSweep.Core.Tests/DevSweep.Core.Tests.csproj" />

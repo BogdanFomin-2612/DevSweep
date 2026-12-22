@@ -2,15 +2,19 @@
 
 A safe Windows cleaner for developers. Early stage.
 
-**Current scope (intentionally small):** only the user `%TEMP%` folder and browser caches
-(Chrome, Edge, Firefox, Brave). Every other rule in `rules/builtin` is switched off with
-`enabled: false`. Cookies, history, passwords and sessions of browsers are never touched.
+**Current scope (intentionally small):** the user `%TEMP%` folder, browser caches
+(Chrome, Edge, Firefox, Brave) and the Recycle Bin. Every other rule in `rules/builtin` is switched
+off with `enabled: false`. Cookies, history, passwords and sessions of browsers are never touched.
+Emptying the Recycle Bin cannot be undone.
+
+A separate manual command, `devsweep memory`, trims RAM caches (needs administrator rights).
 
 ## Layout
 
 ```
 src/DevSweep.Core   rule model, YAML loader, PathGuard, cleanup engine
 src/DevSweep.Cli    `devsweep` command line tool (dry-run by default)
+src/DevSweep.App    WPF window (dark theme): scan, clean, memory
 tests/              xUnit tests (temp folders only, nothing outside them is touched)
 rules/builtin       built-in rules in YAML
 ```
@@ -27,6 +31,8 @@ dotnet test
 dotnet run --project src/DevSweep.Cli -- list
 dotnet run --project src/DevSweep.Cli -- run            # dry-run: only shows what would be cleaned
 dotnet run --project src/DevSweep.Cli -- run --apply    # really deletes
+dotnet run --project src/DevSweep.Cli -- memory         # memory status; add --apply as administrator to clean
+dotnet run --project src/DevSweep.App                   # the window
 ```
 
 ## Safety rules

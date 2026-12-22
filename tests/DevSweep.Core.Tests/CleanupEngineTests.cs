@@ -1,4 +1,5 @@
 using DevSweep.Core.Engine;
+using DevSweep.Core.Platform;
 using DevSweep.Core.Rules;
 using DevSweep.Core.Safety;
 
@@ -264,5 +265,64 @@ public class CleanupEngineTests : IDisposable
 
         Assert.True(File.Exists(outside));
         Assert.False(File.Exists(P("root", "normal.txt")));
+    }
+
+    private sealed class FakeRecycleBin : IRecycleBinService
+    {
+        public long Items { get; set; } = 3;
+        public long Bytes { get; set; } = 300;
+        public int EmptyCalls { get; private set; }
+
+        public RecycleBinInfo Query() => new(Items, Bytes);
+
+        public void Empty()
+        {
+            EmptyCalls++;
+            Items = 0;
+            Bytes = 0;
+        }
+    }
+
+    private static RuleResult RunBin(FakeRecycleBin bin, CleanupOptions options)
+    {
+        var engine = new CleanupEngine(new PathGuard(Array.Empty<string>(), Array.Empty<string>()), bin);
+        var rule = new CleanupRule { Id = "t.bin", Name = "Recycle Bin", Type = RuleType.RecycleBin };
+        return RunOne(engine, rule, options);
+    }
+
+    [Fact]
+    public void RecycleBin_dry_run_reports_size_but_does_not_empty()
+    {
+        var bin = new FakeRecycleBin();
+
+        var result = RunBin(bin, new CleanupOptions());
+
+        Assert.Equal(3, result.FilesFound);
+        Assert.Equal(300, result.BytesFound);
+        Assert.Equal(0, result.FilesDeleted);
+        Assert.Equal(0, bin.EmptyCalls);
+    }
+
+    [Fact]
+    public void RecycleBin_apply_empties_it()
+    {
+        var bin = new FakeRecycleBin();
+
+        var result = RunBin(bin, new CleanupOptions { DryRun = false });
+
+        Assert.Equal(RuleStatus.Completed, result.Status);
+        Assert.Equal(300, result.BytesFreed);
+        Assert.Equal(1, bin.EmptyCalls);
+    }
+
+    [Fact]
+    public void RecycleBin_apply_does_nothing_when_already_empty()
+    {
+        var bin = new FakeRecycleBin { Items = 0, Bytes = 0 };
+
+        var result = RunBin(bin, new CleanupOptions { DryRun = false });
+
+        Assert.Equal(RuleStatus.Completed, result.Status);
+        Assert.Equal(0, bin.EmptyCalls);
     }
 }

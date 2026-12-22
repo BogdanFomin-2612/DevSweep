@@ -1,0 +1,55 @@
+<UserControl x:Class="DevSweep.App.Views.MemoryCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Style="{StaticResource Card}">
+    <StackPanel>
+      <StackPanel Orientation="Horizontal">
+        <Path Data="{StaticResource ChipGeometry}" Stroke="{StaticResource AccentHoverBrush}" StrokeThickness="1.6"
+              Width="26" Height="26" Stretch="Uniform" VerticalAlignment="Center" />
+        <TextBlock Text="Память компьютера" FontSize="18" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <ProgressBar Style="{StaticResource MemoryProgress}" Value="{Binding UsedPercent, Mode=OneWay}" Margin="0,18,0,6" />
+      <TextBlock Text="{Binding UsedPercentText}" Style="{StaticResource MutedText}" FontSize="12" />
+
+      <Grid Margin="0,14,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0">
+          <TextBlock Text="Занято" Style="{StaticResource MutedText}" FontSize="13" />
+          <TextBlock Text="{Binding UsedText}" FontSize="19" FontWeight="SemiBold" />
+        </StackPanel>
+        <StackPanel Grid.Column="1">
+          <TextBlock Text="Доступно" Style="{StaticResource MutedText}" FontSize="13" />
+          <TextBlock Text="{Binding AvailableText}" FontSize="19" FontWeight="SemiBold" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Text="Всего" Style="{StaticResource MutedText}" FontSize="13" />
+          <TextBlock Text="{Binding TotalText}" FontSize="19" FontWeight="SemiBold" />
+        </StackPanel>
+      </Grid>
+
+      <Button Style="{StaticResource SecondaryButton}" Command="{Binding CleanCommand}" Margin="0,18,0,0" Padding="16,10" HorizontalAlignment="Left">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="&#xE945;" FontFamily="{StaticResource IconFont}" Margin="0,0,10,0" VerticalAlignment="Center" />
+          <TextBlock Text="Очистить память" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+
+      <StackPanel Orientation="Horizontal" Margin="0,12,0,0"
+                  Visibility="{Binding NeedsAdmin, Converter={StaticResource BoolToVis}}">
+        <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                   Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock Text="Требуются права администратора" Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <Border Background="#14213B" CornerRadius="10" Padding="12" Margin="0,14,0,0"
+              Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
+        <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" FontSize="13" />
+      </Border>
+    </StackPanel>
+  </Border>
+</UserControl>

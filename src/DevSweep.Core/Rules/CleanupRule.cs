@@ -1,6 +1,6 @@
 namespace DevSweep.Core.Rules;
 
-public enum RuleType { Files, Command }
+public enum RuleType { Files, Command, RecycleBin }
 
 public enum RiskLevel { Low, Medium, High }
 

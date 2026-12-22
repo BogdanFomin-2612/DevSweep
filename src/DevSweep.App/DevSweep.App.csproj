@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>DevSweep.App</RootNamespace>
+    <AssemblyName>DevSweep</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DevSweep.Core\DevSweep.Core.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\..\build\Rules.props" />
+
+</Project>

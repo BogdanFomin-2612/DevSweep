@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Enumeration;
+using DevSweep.Core.Platform;
 using DevSweep.Core.Rules;
 using DevSweep.Core.Safety;
 
@@ -11,8 +12,13 @@ public sealed class CleanupEngine
     private const int MaxErrorsPerRule = 20;
 
     private readonly PathGuard _guard;
+    private readonly IRecycleBinService _recycleBin;
 
-    public CleanupEngine(PathGuard guard) => _guard = guard;
+    public CleanupEngine(PathGuard guard, IRecycleBinService? recycleBin = null)
+    {
+        _guard = guard;
+        _recycleBin = recycleBin ?? new WindowsRecycleBin();
+    }
 
     public CleanupReport Run(
         IEnumerable<CleanupRule> rules,
@@ -44,6 +50,10 @@ public sealed class CleanupEngine
                 else if (rule.Type == RuleType.Files)
                 {
                     RunFilesRule(rule, options, now, result, cancellationToken);
+                }
+                else if (rule.Type == RuleType.RecycleBin)
+                {
+                    RunRecycleBinRule(options, result);
                 }
                 else if (options.DryRun)
                 {
@@ -276,6 +286,22 @@ public sealed class CleanupEngine
         }
 
         return current;
+    }
+
+    private void RunRecycleBinRule(CleanupOptions options, RuleResult result)
+    {
+        var info = _recycleBin.Query();
+        result.FilesFound = info.Items;
+        result.BytesFound = info.Bytes;
+
+        if (options.DryRun || info.Items == 0)
+        {
+            return;
+        }
+
+        _recycleBin.Empty();
+        result.FilesDeleted = info.Items;
+        result.BytesFreed = info.Bytes;
     }
 
     private static void RunCommandRule(CleanupRule rule, RuleResult result, CancellationToken ct)

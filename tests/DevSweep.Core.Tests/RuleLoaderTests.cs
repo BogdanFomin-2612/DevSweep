@@ -59,6 +59,21 @@ rules:
     }
 
     [Fact]
+    public void Parses_a_recycle_bin_rule_without_paths()
+    {
+        var yaml = """
+rules:
+  - id: t.bin
+    name: Bin
+    type: recyclebin
+""";
+        var result = RuleLoader.LoadYaml(yaml, RuleSource.BuiltIn);
+
+        Assert.Empty(result.Errors);
+        Assert.Equal(RuleType.RecycleBin, Assert.Single(result.Rules).Type);
+    }
+
+    [Fact]
     public void Files_rule_needs_paths()
     {
         var yaml = """
@@ -180,13 +195,13 @@ rules:
         var enabled = result.Rules.Where(r => r.Enabled).Select(r => r.Id).OrderBy(x => x).ToArray();
 
         Assert.Equal(
-            new[] { "browser.brave-cache", "browser.chrome-cache", "browser.edge-cache", "browser.firefox-cache", "win.user-temp" },
+            new[] { "browser.brave-cache", "browser.chrome-cache", "browser.edge-cache", "browser.firefox-cache", "win.recycle-bin", "win.user-temp" },
             enabled);
         Assert.All(result.Rules.Where(r => r.Enabled), r =>
         {
-            Assert.Equal(RuleType.Files, r.Type);
+            Assert.Contains(r.Type, new[] { RuleType.Files, RuleType.RecycleBin });
             Assert.False(r.Admin);
-            Assert.Equal(RiskLevel.Low, r.Risk);
+            Assert.Equal(r.Id == "win.recycle-bin" ? RiskLevel.Medium : RiskLevel.Low, r.Risk);
         });
     }
 

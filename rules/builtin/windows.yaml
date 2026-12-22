@@ -1,6 +1,6 @@
 # Built-in Windows cleanup rules.
 # Use single-quoted strings for paths: backslashes are not escapes in single quotes.
-# Only win.user-temp is enabled for now; everything else is switched off with `enabled: false`.
+# Enabled: win.user-temp and win.recycle-bin; everything else is switched off with `enabled: false`.
 rules:
   - id: win.user-temp
     name: User temp files
@@ -93,3 +93,11 @@ rules:
     command: 'dism.exe /Online /Cleanup-Image /StartComponentCleanup'
     timeout_sec: 1800
     profiles: [deep]
+
+  - id: win.recycle-bin
+    name: Recycle Bin
+    group: Windows
+    description: Empties the Recycle Bin on all drives. Deleted files cannot be restored afterwards.
+    type: recyclebin
+    risk: medium
+    profiles: [quick]

@@ -1,0 +1,8 @@
+<UserControl x:Class="DevSweep.App.Views.PlaceholderPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Margin="24,4,24,24">
+    <TextBlock Text="{Binding Title}" FontSize="26" FontWeight="SemiBold" />
+    <TextBlock Text="Этот раздел появится в следующих версиях." Style="{StaticResource MutedText}" FontSize="15" Margin="0,10,0,0" />
+  </StackPanel>
+</UserControl>

@@ -1,5 +1,6 @@
 using DevSweep.Core;
 using DevSweep.Core.Engine;
+using DevSweep.Core.Platform;
 using DevSweep.Core.Rules;
 using DevSweep.Core.Safety;
 
@@ -31,6 +32,38 @@ for (var i = 1; i < args.Length; i++)
             Console.Error.WriteLine($"Unknown argument: {args[i]}");
             return 2;
     }
+}
+
+if (command == "memory")
+{
+    var before = MemoryCleaner.GetStatus();
+    if (before is null)
+    {
+        Console.Error.WriteLine("Memory status is only available on Windows.");
+        return 2;
+    }
+
+    Console.WriteLine(DescribeMemory("Memory now:   ", before));
+    if (!apply)
+    {
+        Console.WriteLine("Status only. Run as administrator with --apply to clean memory.");
+        return 0;
+    }
+
+    var cleaned = MemoryCleaner.Clean(MemoryCleaner.DefaultTargets);
+    if (cleaned.After is not null)
+    {
+        Console.WriteLine(DescribeMemory("Memory after: ", cleaned.After));
+    }
+
+    Console.WriteLine($"Cleaned: {(cleaned.Performed.Count == 0 ? "nothing" : string.Join(", ", cleaned.Performed))}");
+    Console.WriteLine($"Available memory grew by {ByteSize.Format(cleaned.FreedBytes)}");
+    foreach (var error in cleaned.Errors)
+    {
+        Console.Error.WriteLine($"error: {error}");
+    }
+
+    return cleaned.Errors.Count == 0 ? 0 : 1;
 }
 
 var elevated = ElevationHelper.IsElevated();
@@ -92,6 +125,9 @@ Console.Error.WriteLine($"Unknown command: {command}");
 PrintHelp();
 return 2;
 
+static string DescribeMemory(string label, MemoryStatus status) =>
+    $"{label}{ByteSize.Format(status.AvailableBytes)} available of {ByteSize.Format(status.TotalBytes)} ({status.UsedPercent:0}% used)";
+
 static void PrintHelp()
 {
     Console.WriteLine("""
@@ -101,6 +137,8 @@ static void PrintHelp()
           devsweep list                       show all rules (on/off)
           devsweep run [--profile quick]      dry-run: show what would be cleaned
           devsweep run --apply                really delete the files
+          devsweep memory                     show memory status
+          devsweep memory --apply             clean memory caches (run as administrator)
 
         Options:
           --profile <name>   quick (default)
