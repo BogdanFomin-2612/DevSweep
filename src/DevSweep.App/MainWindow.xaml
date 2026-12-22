@@ -4,6 +4,7 @@
         xmlns:vm="clr-namespace:DevSweep.App.ViewModels"
         xmlns:views="clr-namespace:DevSweep.App.Views"
         Title="DevSweep"
+        Icon="Assets/DevSweep.ico"
         Width="1280" Height="800" MinWidth="1220" MinHeight="760"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource WindowBackground}"
@@ -61,7 +62,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <TextBlock Grid.Row="2" Text="Версия 0.1.0" Style="{StaticResource MutedText}" FontSize="12" Margin="24,0,0,18" />
+        <TextBlock Grid.Row="2" Text="Версия 0.1.1" Style="{StaticResource MutedText}" FontSize="12" Margin="24,0,0,18" />
       </Grid>
     </Border>
 

@@ -6,7 +6,12 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>DevSweep.App</RootNamespace>
     <AssemblyName>DevSweep</AssemblyName>
+    <ApplicationIcon>Assets\DevSweep.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\DevSweep.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\DevSweep.Core\DevSweep.Core.csproj" />
